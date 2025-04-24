@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:my_app/models/model_expenseEntry.dart';
+import 'package:my_app/providers/provider_mood.dart';
 import 'package:provider/provider.dart';
-import 'package:my_app/model/model_expenseEntry.dart';
-import 'package:my_app/provider/provider_mood.dart';
 
 class ExpenseModal extends StatelessWidget {
   final String type;

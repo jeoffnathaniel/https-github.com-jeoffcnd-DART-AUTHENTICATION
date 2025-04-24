@@ -1,29 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:my_app/providers/auth_provider.dart';
-import 'package:my_app/screens/sign_in.dart';
-import 'package:my_app/screens/todo_page.dart';
+import 'package:my_app/screens/expenses_page.dart';
+import 'package:my_app/screens/sign_in.dart'; 
+import 'package:provider/provider.dart';
 
-class Homepage extends StatefulWidget {
+class Homepage extends StatelessWidget {
   const Homepage({super.key});
 
   @override
-  State<Homepage> createState() => _HomepageState();
-}
-
-class _HomepageState extends State<Homepage> {
-  @override
   Widget build(BuildContext context) {
-    
+    return Consumer<AuthProvider>(
+      builder: (context, authProvider, child) {
+        var user = authProvider.user;
 
-    var user = context.watch<AuthProvider>().user; // make sure na tama ung nilagay na pag import kasi possible na from firebase, mali ung lalabas kasi wala ka namang code doon ng .user
-
-
-    
-    // condition true false
-    return user==null ? const SignIn() : const TodoPage();
-
-    // TODO #2 Code: Replace below with conditional rendering. Use a flag as a placeholder
-    return TodoPage();
+        
+        return user == null ? const SignIn() : const ManageExpensesPage();
+      },
+    );
   }
 }

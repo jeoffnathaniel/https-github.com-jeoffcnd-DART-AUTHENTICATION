@@ -1,10 +1,16 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter/material.dart';
+
 import 'package:my_app/drawer.dart';
-import 'package:my_app/model/model_expenseEntry.dart';
-import 'package:my_app/provider/provider_mood.dart';
-import 'package:my_app/screen/modal_expenses.dart';
+import 'package:my_app/models/model_expenseEntry.dart';
+import 'package:my_app/providers/auth_provider.dart' as custom_auth;
+import 'package:my_app/providers/provider_mood.dart';
+import 'package:my_app/screens/homepage.dart';
+import 'package:my_app/screens/modal_expenses.dart';
 import 'package:provider/provider.dart';
+
+// imports: https://saw2110.medium.com/managing-conflicting-imports-in-dart-a-quick-guide-36d055e6ca75
 
 class ManageExpensesPage extends StatefulWidget {
   const ManageExpensesPage({super.key});
@@ -16,23 +22,23 @@ class ManageExpensesPage extends StatefulWidget {
 class _ManageExpensesPageState extends State<ManageExpensesPage> {
   @override
   Widget build(BuildContext context) {
-    // Stream<QuerySnapshot> expensesStream = context.watch<ExpenseProvider>().expenses;
     final expensesStream = context.watch<ExpenseProvider>().expenses;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Manage Expenses"),
-      ),
+      appBar: AppBar(title: const Text("Manage Expenses")),
       drawer: const AppDrawer(),
-
       body: StreamBuilder(
         stream: expensesStream,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(child: Text("Error encountered! ${snapshot.error}"));
-          } else if (snapshot.connectionState == ConnectionState.waiting) {
+          } 
+          
+          else if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
-          } else if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          } 
+          
+          else if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
             return const Center(child: Text("No Expenses Found"));
           }
 
@@ -40,7 +46,9 @@ class _ManageExpensesPageState extends State<ManageExpensesPage> {
             itemCount: snapshot.data!.docs.length,
             itemBuilder: (context, index) {
               final doc = snapshot.data!.docs[index];
-              final expense = Expense.fromJson(doc.data() as Map<String, dynamic>);
+              final expense = Expense.fromJson(
+                doc.data() as Map<String, dynamic>,
+              );
               final docId = doc.id;
 
               expense.id = docId;
@@ -59,7 +67,9 @@ class _ManageExpensesPageState extends State<ManageExpensesPage> {
                 ),
                 child: ListTile(
                   title: Text(expense.name),
-                  subtitle: Text('${expense.category} - ₱${expense.amount.toStringAsFixed(2)}'),
+                  subtitle: Text(
+                    '${expense.category} - ₱${expense.amount.toStringAsFixed(2)}',
+                  ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -67,11 +77,12 @@ class _ManageExpensesPageState extends State<ManageExpensesPage> {
                         onPressed: () {
                           showDialog(
                             context: context,
-                            builder: (context) => ExpenseModal(
-                              type: 'Edit',
-                              item: expense,
-                              index: docId,
-                            ),
+                            builder:
+                                (context) => ExpenseModal(
+                                  type: 'Edit',
+                                  item: expense,
+                                  index: docId,
+                                ),
                           );
                         },
                         icon: const Icon(Icons.create_outlined),
@@ -80,11 +91,12 @@ class _ManageExpensesPageState extends State<ManageExpensesPage> {
                         onPressed: () {
                           showDialog(
                             context: context,
-                            builder: (context) => ExpenseModal(
-                              type: 'Delete',
-                              item: expense,
-                              index: docId,
-                            ),
+                            builder:
+                                (context) => ExpenseModal(
+                                  type: 'Delete',
+                                  item: expense,
+                                  index: docId,
+                                ),
                           );
                         },
                         icon: const Icon(Icons.delete_outlined),
@@ -97,14 +109,48 @@ class _ManageExpensesPageState extends State<ManageExpensesPage> {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          showDialog(
-            context: context,
-            builder: (context) => ExpenseModal(type: 'Add'),
-          );
-        },
-        child: const Icon(Icons.add_outlined),
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          // Sign-Out Button
+          FloatingActionButton(
+            heroTag: 'signoutbutton',
+
+            onPressed: () async {
+
+              try {
+                await firebase_auth.FirebaseAuth.instance.signOut();
+              context.read<custom_auth.AuthProvider>().signOut();
+
+                
+                // https://www.youtube.com/watch?v=fqrGD_xiHi4
+                // use push and removeuntil para mawala laht ng previous route
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(builder: (context) => const Homepage()),
+                  (route) => false,
+                );
+              } catch (e) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text("Error signing out: $e")),
+                );
+              }
+            },
+
+            child: const Icon(Icons.exit_to_app),
+          ),
+          const SizedBox(width: 10), // Space between buttons
+          // Add Expense Button
+          FloatingActionButton(
+            heroTag: 'addbutton',
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (context) => ExpenseModal(type: 'Add'),
+              );
+            },
+            child: const Icon(Icons.add_outlined),
+          ),
+        ],
       ),
     );
   }

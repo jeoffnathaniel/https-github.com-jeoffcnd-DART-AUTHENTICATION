@@ -1,13 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:my_app/api/firebase_expense_api.dart';
-import 'package:my_app/model/model_expenseEntry.dart';
+import 'package:my_app/models/model_expenseEntry.dart';
+
 
 class ExpenseProvider with ChangeNotifier {
 
     FirebaseExpenseApi firebaseService = FirebaseExpenseApi();
 
-  // ✅ This is the only stream you need
+  
   Stream<QuerySnapshot> get expenses => firebaseService.getAllExpenses();
 
 

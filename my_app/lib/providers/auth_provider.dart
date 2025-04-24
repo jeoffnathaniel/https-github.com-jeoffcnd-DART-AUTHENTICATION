@@ -25,11 +25,13 @@ class AuthProvider with ChangeNotifier {
       password,
     ); // binabago niya ung current user, null->not valid, valid user model->sucess
     fetchUser();
+    
   }
 
   // TODO #11: Create the sign out function. It should fetch the user once it is done
   Future<void> signOut() async {
     await authService.signOut();
+    print("signed out na"); // hindi siya napasok dito
     fetchUser();
   }
 

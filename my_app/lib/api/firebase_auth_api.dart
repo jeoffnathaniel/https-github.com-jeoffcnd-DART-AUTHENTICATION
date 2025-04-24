@@ -1,65 +1,63 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
 class FirebaseAuthAPI {
-  FirebaseAuth auth = FirebaseAuth.instance;
+  final FirebaseAuth auth = FirebaseAuth.instance;
 
   User? getUser() {
     return auth.currentUser;
   }
 
   Future<void> signIn(String email, String password) async {
-    // await kasi async
-    // kailangan ibalot s atry-catch block
-
     try {
-      var credentials = await auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      print(credentials);
+      if (password.length < 6) {
+        print("Password must be at least 6 characters long.");
+        return;
+      }
+
+      // Attempt sign-in
+      await auth.signInWithEmailAndPassword(email: email, password: password);
     } on FirebaseException catch (e) {
-      if (e.code == "invalid-credential") {
-        print("wrong email or password");
+      // Handle authentication exceptions
+      if (e.code == "user-not-found") {
+        print("No user found");
+      } else if (e.code == "wrong-password") {
+        print("Wrong password");
       } else {
-        print("Something went wrong :((");
-        print(e.code);
+        print("Something went wrong");
       }
     }
   }
 
   Future<void> signOut() async {
-    // await kasi async
-    await auth.signOut();
+    try {
+      await auth.signOut();
+      print("User signed out.");
+    } catch (e) {
+      print("Error during sign out");
+    }
   }
 
   Future<void> signUp(String email, String password) async {
-    // need gawa na may checker for both email and password
-
     try {
-      var credentials = auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      
-      print(credentials);
-    } 
-    
-    on FirebaseException catch (e) {
+      if (password.length < 6) {
+        print("Password must be at least 6 characters long.");
+        return;
+      }
 
-        // search mo sa google ung firebase authetication codes for the authentication codes
+      // Create user with email and password
+      await auth.createUserWithEmailAndPassword(email: email, password: password);
+      print("User signed up successfully.");
+    } on FirebaseException catch (e) {
+      // Handle Firebase-specific errors
       if (e.code == "weak-password") {
-        print("Your password is weak");
+        print("Your password is too weak.");
+      } else if (e.code == "email-already-in-use") {
+        print("An account already exists for that email.");
+      } else if (e.code == "invalid-email") {
+        print("The email address is invalid.");
+      } else {
+        print("Something went wrong during sign-up. Error: ${e.code}");
       }
-
-      if (e.code == "email-already-exists") {
-        print("Your memory is weak");
-      } 
-      
-      else {
-        print("something went wrong");
-        print(e.code);
-      }
-      
     }
   }
 }

@@ -47,9 +47,13 @@ class FirebaseExpenseApi {
   static final db = FirebaseFirestore.instance;
 
   
-  Stream<QuerySnapshot> getAllExpenses() {
-    return db.collection("expenses").snapshots();
-  }
+  Stream<QuerySnapshot> getAllExpenses(String id) {
+  return db
+      .collection("expenses")
+      // presents matched user id details for sa bawat expenses 
+      .where('userId', isEqualTo: id)
+      .snapshots();
+}
 
   
   Future<String> addExpense(Map<String, dynamic> expense) async {

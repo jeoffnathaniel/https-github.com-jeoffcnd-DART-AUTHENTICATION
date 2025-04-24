@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:my_app/models/model_expenseEntry.dart';
 import 'package:my_app/providers/provider_mood.dart';
@@ -117,6 +118,8 @@ class ExpenseModal extends StatelessWidget {
   }
 
   TextButton _dialogAction(BuildContext context) {
+    final userId = FirebaseAuth.instance.currentUser?.uid; // Get the current user ID
+
     return TextButton(
       onPressed: () {
         final provider = context.read<ExpenseProvider>();
@@ -134,6 +137,7 @@ class ExpenseModal extends StatelessWidget {
             description: _descriptionController.text,
             amount: double.parse(_amountController.text),
             category: _selectedCategory!,
+             userId: userId,
           );
 
           if (type == 'Add') {

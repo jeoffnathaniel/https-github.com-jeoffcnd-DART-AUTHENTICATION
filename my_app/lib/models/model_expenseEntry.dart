@@ -6,6 +6,7 @@ class Expense {
   final String description;
   final String category;
   final double amount;
+  final String? userId; 
 
   Expense({
     this.id,
@@ -13,6 +14,7 @@ class Expense {
     required this.description,
     required this.category,
     required this.amount,
+    this.userId,
   });
 
   factory Expense.fromJson(Map<String, dynamic> json) {
@@ -22,6 +24,7 @@ class Expense {
       description: json['description'],
       category: json['category'],
       amount: (json['amount'] as num).toDouble(),
+      userId: json['userId'],
     );
   }
 
@@ -37,6 +40,8 @@ class Expense {
       'description': description,
       'category': category,
       'amount': amount,
+       'userId': userId, 
     };
+
   }
 }
